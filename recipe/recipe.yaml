@@ -29,15 +29,8 @@ requirements:
     - fenics-dolfinx >=0.10.0
     - fenicsx-compat >=0.3.0
     - pyvista
-    - if: unix
-      then:
-        - __unix
-        - adios2 >=2.10.2 mpi_*
-        - h5py * mpi_*
-    - if: win
-      then:
-        - __win
-        - h5py
+    - adios2 >=2.10.2 mpi_*
+    - h5py * mpi_*
 
 tests:
   - python:
@@ -59,16 +52,17 @@ tests:
         - if: unix
           then:
             - mpich
+        - if: win
+          then:
+            - impi_rt
         - pytest
     script:
       env:
         MPIEXEC_TIMEOUT: "1200"
         HDF5_USE_FILE_LOCKING: "FALSE"
       content:
-        - if: unix
-          then:
-            - pytest --log-cli-level=debug -vvs --maxfail 4 tests
-            - mpiexec -n 2 pytest --log-cli-level=debug -vvs --maxfail 4 tests
+        - pytest --log-cli-level=debug -vvs --maxfail 4 tests
+        - mpiexec -n 2 pytest --log-cli-level=debug -vvs --maxfail 4 tests
 
 about:
   summary: Input/Output for dolfinx
